@@ -2,6 +2,7 @@ package com.project.eventra.domain;
 
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ import java.util.*;
 
 @Entity
 @Table(name="event")
+@EntityListeners(AuditingEntityListener.class)
 @lombok.NoArgsConstructor
 @lombok.AllArgsConstructor
 @lombok.Getter
@@ -67,12 +69,15 @@ public class Event {
     private User organizer;
 
     @ManyToMany(mappedBy = "attendingEvent")
+    @lombok.Builder.Default
     private List<User> attendee = new ArrayList<>();
 
     @ManyToMany(mappedBy = "staffingEvent")
+    @lombok.Builder.Default
     private List<User> staff = new ArrayList<>();
 
-    @OneToMany(mappedBy="event", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy="event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @lombok.Builder.Default
     private List<TicketType> ticketTypes = new ArrayList<>();
 
     

@@ -1,9 +1,9 @@
 package com.project.eventra.domain;
 
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -27,6 +28,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name="ticket_validation")
+@EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -67,7 +69,7 @@ public class TicketValidation {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch= FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch= FetchType.LAZY)
     @JoinColumn(name = "ticket_id")
     private Ticket ticket;
 

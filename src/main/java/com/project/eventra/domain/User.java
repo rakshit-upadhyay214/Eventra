@@ -3,12 +3,14 @@ package com.project.eventra.domain;
 import jakarta.persistence.*;
 import jakarta.persistence.Id;
 import org.springframework.data.annotation.*;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.*;
 import java.util.*;
 
 @Entity
 @Table(name = "users")
+@EntityListeners(AuditingEntityListener.class)
 @lombok.Getter
 @lombok.Setter
 @lombok.NoArgsConstructor
@@ -16,14 +18,14 @@ import java.util.*;
 @lombok.Builder
 public class User {
     @Id
+    // Not generated: the id is the Keycloak user id (JWT "sub" claim)
     @Column(name = "id", updatable=false, nullable = false)
-    @jakarta.persistence.GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name="name", nullable = false)
     private String name;
 
-    @Column(name="email", nullable=false)
+    @Column(name="email")
     private String email;
 
     @CreatedDate
@@ -35,6 +37,7 @@ public class User {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy="organizer", cascade = CascadeType.ALL)
+    @lombok.Builder.Default
     private List<Event> organizedEvent = new ArrayList<>();
 
     @Override
@@ -55,6 +58,7 @@ public class User {
             joinColumns = @JoinColumn(name="user_id"),
             inverseJoinColumns = @JoinColumn(name="event_id")
     )
+    @lombok.Builder.Default
     private List<Event> attendingEvent = new ArrayList<>();
 
     @ManyToMany
@@ -63,6 +67,7 @@ public class User {
             joinColumns = @JoinColumn(name="user_id"),
             inverseJoinColumns = @JoinColumn(name="event_id")
     )
+    @lombok.Builder.Default
     private List<Event> staffingEvent = new ArrayList<>();
     
 }
