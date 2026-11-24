@@ -1,0 +1,54 @@
+### Variables: set @token to an access token from Keycloak (see README)
+@host = http://localhost:8080
+@token = paste-access-token-here
+@eventId = paste-event-id
+@ticketTypeId = paste-ticket-type-id
+@ticketId = paste-ticket-id
+
+### Create event (ORGANIZER)
+POST {{host}}/api/v1/events
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Indore Tech Meetup",
+  "venue": "Brilliant Convention Centre, Indore",
+  "start": "2026-12-20T10:00:00",
+  "end": "2026-12-20T18:00:00",
+  "salesStart": "2026-11-15T00:00:00",
+  "salesEnd": "2026-12-19T23:59:00",
+  "status": "PUBLISHED",
+  "ticketTypes": [
+    { "name": "General", "price": 499.0, "description": "Entry + lunch", "totalAvailable": 200 },
+    { "name": "VIP", "price": 1499.0, "description": "Front rows + swag", "totalAvailable": 20 }
+  ]
+}
+
+### List my events (ORGANIZER)
+GET {{host}}/api/v1/events?page=0&size=10
+Authorization: Bearer {{token}}
+
+### Browse published events (public)
+GET {{host}}/api/v1/published-events?q=indore
+
+### Published event details (public)
+GET {{host}}/api/v1/published-events/{{eventId}}
+
+### Buy a ticket
+POST {{host}}/api/v1/events/{{eventId}}/ticket-types/{{ticketTypeId}}/tickets
+Authorization: Bearer {{token}}
+
+### My tickets
+GET {{host}}/api/v1/tickets
+Authorization: Bearer {{token}}
+
+### Ticket QR code (PNG)
+GET {{host}}/api/v1/tickets/{{ticketId}}/qr-codes
+Authorization: Bearer {{token}}
+
+### Validate a ticket manually (STAFF)
+POST {{host}}/api/v1/ticket-validations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id": "{{ticketId}}", "method": "MANUAL" }
