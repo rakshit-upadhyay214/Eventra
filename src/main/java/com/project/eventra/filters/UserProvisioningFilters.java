@@ -34,12 +34,9 @@ public class UserProvisioningFilters extends OncePerRequestFilter {
             UUID keycloakId = UUID.fromString(jwt.getSubject());
 
             if (!userRepository.existsById(keycloakId)) {
-                // Keycloak puts the login name in "preferred_username"; fall back to the subject if absent
-                String name = jwt.getClaimAsString("preferred_username");
-
                 User user = new User();
                 user.setId(keycloakId);
-                user.setName(name != null ? name : jwt.getSubject());
+                user.setName(resolveName(jwt));
                 user.setEmail(jwt.getClaimAsString("email"));
 
                 userRepository.save(user);
@@ -47,5 +44,15 @@ public class UserProvisioningFilters extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private static String resolveName(Jwt jwt) {
+        for (String claim : new String[]{"preferred_username", "name", "email"}) {
+            String value = jwt.getClaimAsString(claim);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return jwt.getSubject();
     }
 }

@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="event")
 @EntityListeners(AuditingEntityListener.class)
 @lombok.NoArgsConstructor
@@ -76,7 +77,7 @@ public class Event {
     @lombok.Builder.Default
     private List<User> staff = new ArrayList<>();
 
-    @OneToMany(mappedBy="event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy="event", cascade = CascadeType.ALL)
     @lombok.Builder.Default
     private List<TicketType> ticketTypes = new ArrayList<>();
 

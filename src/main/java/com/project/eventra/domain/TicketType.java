@@ -28,6 +28,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="ticket_types")
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor
@@ -79,7 +80,7 @@ public class TicketType {
     private Event event;
 
     @OneToMany(mappedBy = "ticketType", cascade = CascadeType.ALL)
-    @Builder.Default
+    @lombok.Builder.Default
     private List<Ticket> tickets = new ArrayList<>();
 
 }
