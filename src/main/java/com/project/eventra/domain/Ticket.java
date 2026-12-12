@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="tickets")
 @NoArgsConstructor
 @AllArgsConstructor
@@ -37,6 +38,7 @@ public class Ticket {
 
     @Id
     @Column(name="ticket_id", updatable = false, nullable = false)
+    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
     private UUID id;
 
     @Column(name="ticket_status", nullable = false)
@@ -72,9 +74,11 @@ public class Ticket {
     private User purchaser;
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL)
+    @lombok.Builder.Default
     private List<TicketValidation> validations = new ArrayList<>();
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL)
+    @lombok.Builder.Default
     private List<QrCode> qrCodes = new ArrayList<>();
 
 }

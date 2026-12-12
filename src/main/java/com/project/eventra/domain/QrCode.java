@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="qr_code")
 @NoArgsConstructor
 @AllArgsConstructor
@@ -36,12 +37,12 @@ public class QrCode {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         QrCode qrCode = (QrCode) o;
-        return Objects.equals(id, qrCode.id) && status == qrCode.status && Objects.equals(ticket, qrCode.ticket) && Objects.equals(createdAt, qrCode.createdAt) && Objects.equals(updatedAt, qrCode.updatedAt);
+        return Objects.equals(id, qrCode.id) && Objects.equals(value, qrCode.value) && status == qrCode.status && Objects.equals(ticket, qrCode.ticket) && Objects.equals(createdAt, qrCode.createdAt) && Objects.equals(updatedAt, qrCode.updatedAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, status, ticket, createdAt, updatedAt);
+        return Objects.hash(id, value, status, ticket, createdAt, updatedAt);
     }
 
     @Id
@@ -52,6 +53,9 @@ public class QrCode {
     @Column(name="qr_code_status", nullable = false)
     @Enumerated(EnumType.STRING)
     private QrCodeStatusEnum status;
+
+    @Column(name="qr_value", nullable = false, columnDefinition = "TEXT")
+    private String value;
 
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="ticket_id")

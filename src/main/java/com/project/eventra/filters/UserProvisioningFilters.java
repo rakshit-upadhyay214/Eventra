@@ -26,23 +26,31 @@ public class UserProvisioningFilters extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
-        org.springframework.security.core.Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof Jwt jwt) {
 
             UUID keycloakId = UUID.fromString(jwt.getSubject());
 
-            if(!userRepository.existsById(keycloakId)){
+            if (!userRepository.existsById(keycloakId)) {
                 User user = new User();
                 user.setId(keycloakId);
-                user.setName(jwt.getClaims().get("prefered_name").toString());
-
+                user.setName(resolveName(jwt));
                 user.setEmail(jwt.getClaimAsString("email"));
-
                 userRepository.save(user);
             }
         }
 
         filterChain.doFilter(request, response);
 
+    }
+
+    private static String resolveName(Jwt jwt) {
+        for (String claim : new String[]{"preferred_username", "name", "email"}) {
+            String value = jwt.getClaimAsString(claim);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return jwt.getSubject();
     }
 }

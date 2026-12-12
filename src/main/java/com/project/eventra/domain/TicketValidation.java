@@ -26,6 +26,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="ticket_validation")
 @NoArgsConstructor
 @AllArgsConstructor

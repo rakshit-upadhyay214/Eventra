@@ -19,7 +19,6 @@ import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +26,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(org.springframework.data.jpa.domain.support.AuditingEntityListener.class)
 @Table(name="ticket_types")
 @NoArgsConstructor
 @AllArgsConstructor
@@ -67,13 +67,14 @@ public class TicketType {
 
     @LastModifiedDate
     @Column(name="updated_at")
-    private LocalDate updatedAt;
+    private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
     private Event event;
 
     @OneToMany(mappedBy = "ticketType", cascade = CascadeType.ALL)
+    @lombok.Builder.Default
     private List<Ticket> tickets = new ArrayList<>();
 
 }
